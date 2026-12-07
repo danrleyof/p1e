@@ -1,0 +1,14 @@
+# binários e artefatos locais
+bin/
+*.zip
+
+# segredos / material de PKI
+certs/
+*.key
+*.crt
+*.pem
+!dist/ca.pem
+
+# lixo
+*.log
+.DS_Store

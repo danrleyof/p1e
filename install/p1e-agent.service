@@ -1,0 +1,16 @@
+[Unit]
+Description=P1E agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/p1e-agent run --config /etc/p1e/agent.json
+Restart=always
+RestartSec=5
+User=root
+Group=root
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target
