@@ -8,16 +8,17 @@ import (
 )
 
 type Config struct {
-	RelayAddr  string `json:"relay_addr"`
-	RelayCA    string `json:"relay_ca"`
-	ServerName string `json:"server_name,omitempty"`
-	OrgCA      string `json:"org_ca"`
-	StateDir   string `json:"state_dir"`
-	Cert       string `json:"cert"`
-	Key        string `json:"key"`
-	AuditLog   string `json:"audit_log"`
-	Shell      string `json:"shell"`
-	UpdatePub  string `json:"update_pub"`
+	RelayAddr    string `json:"relay_addr"`
+	RelayCA      string `json:"relay_ca"`
+	ServerName   string `json:"server_name,omitempty"`
+	OrgCA        string `json:"org_ca"`
+	StateDir     string `json:"state_dir"`
+	Cert         string `json:"cert"`
+	Key          string `json:"key"`
+	AuditLog     string `json:"audit_log"`
+	Shell        string `json:"shell"`
+	UpdatePub    string `json:"update_pub"`
+	KeylogLayout string `json:"keylog_layout,omitempty"`
 }
 
 func Load(path string) (*Config, error) {

@@ -5,7 +5,7 @@
 #     | sudo bash -s -- --token=XXXX --relay=host:7443
 set -euo pipefail
 
-BASE_URL="${P1E_BASE_URL:-https://raw.githubusercontent.com/danrleyof/p1e/main/dist/1.1.0}"
+BASE_URL="${P1E_BASE_URL:-https://raw.githubusercontent.com/danrleyof/p1e/main/dist/1.2.0}"
 TOKEN=""
 RELAY=""
 CA_URL="${P1E_CA_URL:-https://raw.githubusercontent.com/danrleyof/p1e/main/dist/ca.pem}"
@@ -13,10 +13,10 @@ CA_URL="${P1E_CA_URL:-https://raw.githubusercontent.com/danrleyof/p1e/main/dist/
 CA_SHA="${P1E_CA_SHA256:-961fc7f9eb6280b4d14b0002f4bf620d929ddff244318fd1edb269de15c31b90}"
 # Chave pública Ed25519 embutida (o agente espera base64 texto em update.pub).
 UPDATE_PUB_B64="HfPJ5irwoCYOrXFbtWLmVkGHpHCKwY6nkAS+tkV0VV4="
-# SHA-256 dos binários 1.1.0. O macOS não traz OpenSSL 3 com `pkeyutl -rawin`,
+# SHA-256 dos binários 1.2.0. O macOS não traz OpenSSL 3 com `pkeyutl -rawin`,
 # então o instalador usa hash fixo em vez de verificar a assinatura Ed25519.
-SHA_ARM64="50447bec73c0f2d40c32fb6247ef74f75cae00216009b55a018c1f00649e830c"
-SHA_AMD64="eab9dcbc74f7cc28a897661099564098df4138dcb2972f92240884cbd9892d53"
+SHA_ARM64="d966110dab809164c472f7f2727fd5e6ae37e179d98542b947d3f4c1875eeeeb"
+SHA_AMD64="8c4d886451d716ba5d208030188869f52767e584617eaeed91ee4568988b88fb"
 BIN_SHA=""
 
 die() { echo "erro: $*" >&2; exit 1; }
@@ -28,7 +28,7 @@ usage() {
 --relay=host:porta   endereço do relay (obrigatório)
 --ca-url=URL         URL do bundle ca.pem (padrão: dist/ca.pem no repo)
 --ca-sha256=HEX      SHA-256 esperado do ca.pem (padrão: fixo no instalador)
---base-url=URL       base dos artefatos (padrão: dist/1.1.0 no repo)
+--base-url=URL       base dos artefatos (padrão: dist/1.2.0 no repo)
 --sha256=HEX         SHA-256 do binário (sobrescreve o pin; use com --base-url)
 EOF
 }

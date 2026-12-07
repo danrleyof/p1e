@@ -66,10 +66,22 @@ func Handle(reqBytes []byte) []byte {
 	return mustJSON(resp)
 }
 
+// norm aceita o mesmo caminho com "/" ou "\". O painel manda "/" sempre;
+// no Windows filepath.FromSlash converte para "\" e os.Stat/os.ReadDir
+// aceitam as duas formas. Devolvemos filepath.ToSlash para o painel manter
+// um único formato (C:/Users/...), inclusive para o botão Baixar.
+func norm(p string) string {
+	if p == "" {
+		return p
+	}
+	return filepath.FromSlash(p)
+}
+
 func exec(req Request) Response {
 	switch req.Op {
 	case "list":
-		entries, err := os.ReadDir(req.Path)
+		dir := norm(req.Path)
+		entries, err := os.ReadDir(dir)
 		if err != nil {
 			return Response{Err: err.Error()}
 		}
@@ -79,20 +91,21 @@ func exec(req Request) Response {
 			if err != nil {
 				continue
 			}
-			out = append(out, toEntry(req.Path, info))
+			out = append(out, toEntry(dir, info))
 		}
 		return Response{OK: true, Entries: out}
 
 	case "stat":
-		info, err := os.Lstat(req.Path)
+		p := norm(req.Path)
+		info, err := os.Lstat(p)
 		if err != nil {
 			return Response{Err: err.Error()}
 		}
-		e := toEntry(filepath.Dir(req.Path), info)
+		e := toEntry(filepath.Dir(p), info)
 		return Response{OK: true, Entry: &e}
 
 	case "get":
-		b, err := os.ReadFile(req.Path)
+		b, err := os.ReadFile(norm(req.Path))
 		if err != nil {
 			return Response{Err: err.Error()}
 		}
@@ -103,20 +116,21 @@ func exec(req Request) Response {
 		if mode == 0 {
 			mode = 0o644
 		}
-		if err := os.WriteFile(req.Path, req.Data, mode); err != nil {
+		if err := os.WriteFile(norm(req.Path), req.Data, mode); err != nil {
 			return Response{Err: err.Error()}
 		}
 		return Response{OK: true}
 
 	case "rm":
-		info, err := os.Lstat(req.Path)
+		p := norm(req.Path)
+		info, err := os.Lstat(p)
 		if err != nil {
 			return Response{Err: err.Error()}
 		}
 		if info.IsDir() {
-			err = os.RemoveAll(req.Path)
+			err = os.RemoveAll(p)
 		} else {
-			err = os.Remove(req.Path)
+			err = os.Remove(p)
 		}
 		if err != nil {
 			return Response{Err: err.Error()}
@@ -128,7 +142,7 @@ func exec(req Request) Response {
 		if mode == 0 {
 			mode = 0o755
 		}
-		if err := os.MkdirAll(req.Path, mode); err != nil {
+		if err := os.MkdirAll(norm(req.Path), mode); err != nil {
 			return Response{Err: err.Error()}
 		}
 		return Response{OK: true}
@@ -137,14 +151,14 @@ func exec(req Request) Response {
 		if req.Old == "" || req.New == "" {
 			return Response{Err: "rename: old/new obrigatórios"}
 		}
-		if err := os.Rename(req.Old, req.New); err != nil {
+		if err := os.Rename(norm(req.Old), norm(req.New)); err != nil {
 			return Response{Err: err.Error()}
 		}
 		return Response{OK: true}
 
 	case "chmod":
 		mode := fs.FileMode(req.Mode)
-		if err := os.Chmod(req.Path, mode); err != nil {
+		if err := os.Chmod(norm(req.Path), mode); err != nil {
 			return Response{Err: err.Error()}
 		}
 		return Response{OK: true}
@@ -160,7 +174,7 @@ func toEntry(dir string, info fs.FileInfo) Entry {
 		name = filepath.Join(dir, info.Name())
 	}
 	return Entry{
-		Name:    name,
+		Name:    filepath.ToSlash(name),
 		Size:    info.Size(),
 		Mode:    uint32(info.Mode().Perm()),
 		IsDir:   info.IsDir(),

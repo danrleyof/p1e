@@ -20,6 +20,7 @@ import (
 	"github.com/danrleyof/p1e/internal/capture"
 	"github.com/danrleyof/p1e/internal/config"
 	"github.com/danrleyof/p1e/internal/files"
+	"github.com/danrleyof/p1e/internal/keylog"
 	"github.com/danrleyof/p1e/internal/secure"
 	"github.com/danrleyof/p1e/internal/shell"
 	"github.com/danrleyof/p1e/internal/state"
@@ -292,6 +293,8 @@ func (r *Runner) handleSessionReq(m *wire.Msg) {
 		h = files.New()
 	case "screen":
 		h = capture.New()
+	case "keylog":
+		h = keylog.New(r.cfg.KeylogLayout)
 	default:
 		reject("kind inválido")
 		return

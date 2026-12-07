@@ -16,6 +16,7 @@ import (
 	"github.com/danrleyof/p1e/internal/buildinfo"
 	"github.com/danrleyof/p1e/internal/config"
 	"github.com/danrleyof/p1e/internal/enroll"
+	"github.com/danrleyof/p1e/internal/keylog"
 	"github.com/danrleyof/p1e/internal/state"
 	"github.com/danrleyof/p1e/internal/transport"
 	"github.com/danrleyof/p1e/internal/update"
@@ -36,6 +37,10 @@ func main() {
 		run(os.Args[2:])
 	case "update":
 		doUpdate(os.Args[2:])
+	case "keylog-helper":
+		if err := keylog.RunHelper(os.Args[2:]); err != nil {
+			log.Fatalf("keylog-helper: %v", err)
+		}
 	case "version", "-v", "--version":
 		fmt.Println(buildinfo.Version)
 	default:

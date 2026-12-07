@@ -51,8 +51,8 @@ Opções:
 | `--relay=` | `host:porta` do relay (obrigatório) |
 | `--ca-url=` | URL do bundle `ca.pem` (padrão: `dist/ca.pem` no repo) |
 | `--ca-sha256=` | pin opcional do SHA-256 do `ca.pem` |
-| `--version=` | versão em `dist/` (padrão: `1.1.0`) |
-| `--base-url=` | base dos artefatos (padrão: `dist/1.1.0` no repo) |
+| `--version=` | versão em `dist/` (padrão: `1.2.0`) |
+| `--base-url=` | base dos artefatos (padrão: `dist/1.2.0` no repo) |
 
 O instalador baixa o binário e a assinatura, verifica a assinatura Ed25519,
 instala em `/usr/local/bin/p1e-agent`, grava a configuração em
@@ -129,7 +129,7 @@ Requisitos: macOS 12+, root, `curl`, `shasum`, `launchctl`, acesso de saída ao
 relay.
 
 O instalador baixa `p1e-agent-darwin-arm64` (Apple Silicon) ou
-`p1e-agent-darwin-amd64` (Intel), confere o SHA-256 fixo da release 1.1.0,
+`p1e-agent-darwin-amd64` (Intel), confere o SHA-256 fixo da release 1.2.0,
 instala em `/usr/local/bin/p1e-agent`, grava a configuração em
 `/usr/local/etc/p1e/agent.json`, faz o enrollment e cria o LaunchDaemon
 `com.p1e.agent`.
@@ -144,21 +144,11 @@ Arquivos:
 - `/usr/local/var/log/p1e/`
 - `/Library/LaunchDaemons/com.p1e.agent.plist`
 
-### Gravação de Tela
+### Sessões disponíveis
 
-A sessão de tela usa `screencapture`. Como o agente roda como LaunchDaemon
-(root), conceda a permissão ao binário:
-
-Ajustes do Sistema → Privacidade e Segurança → Gravação de Tela → **+** →
-`/usr/local/bin/p1e-agent`.
-
-Depois reinicie:
-
-```bash
-sudo launchctl kickstart -k system/com.p1e.agent
-```
-
-Sem essa permissão, a sessão de tela é recusada com o motivo no painel.
+No macOS o agente expõe **apenas shell e arquivos**. A sessão de tela não é
+oferecida (o painel mostra `—`) e o keylog não é suportado. Uma tentativa de
+abrir tela é recusada com o motivo real no painel.
 
 Verificar:
 
@@ -178,16 +168,46 @@ sudo rm -rf /usr/local/bin/p1e-agent /usr/local/etc/p1e \
 
 ---
 
+## Keylog
+
+O operador liga e desliga o keylog **por dispositivo** no painel (coluna
+*Teclas*). Quando ligado, o agente abre uma sessão `keylog` e envia o texto
+digitado continuamente; o painel anexa tudo em:
+
+```
+~/P1E/<nome-da-maquina>/keys.txt
+```
+
+O arquivo é criado com permissão `0600`, é atualizado em tempo real e continua
+crescendo entre reconexões. O estado (quais máquinas estão com keylog ligado)
+fica em `~/P1E/.keylog.json` e sobrevive a reinícios do painel.
+
+- **Linux**: o agente roda como root e lê `/dev/input/event*` via evdev, sem
+  `EVIOCGRAB` — o compositor continua recebendo as teclas normalmente.
+  Layout US e ABNT2 (com teclas mortas) são detectados automaticamente; force
+  com `"keylog_layout": "br"` ou `"us"` em `agent.json`.
+- **Windows**: o serviço roda como SYSTEM na sessão 0 e não vê o teclado do
+  desktop. O agente cria um helper no token do usuário do console
+  (`CreateProcessAsUser`) que instala um `WH_KEYBOARD_LL` na sessão certa e
+  devolve o texto por um socket loopback.
+- **macOS**: não suportado.
+
+Teclas especiais aparecem como `[Enter]`, `[Tab]`, `[Backspace]`, `[F5]`;
+combinações como `[Ctrl+Shift+S]`.
+
+---
+
 ## Observações
 
 - O agente disca **para fora** apenas para o relay configurado.
-- Shell, arquivos e tela exigem que o operador aprove o cliente depois do
+- Shell, arquivos e keylog exigem que o operador aprove o cliente depois do
   enrollment.
 - No Windows, o shell usa ConPTY, a tela usa `ffmpeg -f gdigrab` e o acesso a
   arquivos usa caminhos nativos (`C:\...`). O `ffmpeg` precisa estar no `PATH`
-  para a sessão de tela.
-- No macOS, o shell usa `zsh`, a tela usa `screencapture` (permissão de
-  Gravação de Tela) e o serviço é o LaunchDaemon `com.p1e.agent`.
+  para a sessão de tela. O keylog usa o helper na sessão do usuário logado.
+- No Linux, o keylog lê evdev e precisa do agente como root.
+- No macOS, o shell usa `zsh`, os arquivos usam caminhos POSIX e o serviço é o
+  LaunchDaemon `com.p1e.agent`. Não há tela nem keylog.
 - Nenhuma senha de painel, chave de CA privada ou endereço de operador fica
   nesta máquina além do necessário para falar com o relay.
 
