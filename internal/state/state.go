@@ -27,6 +27,9 @@ func LoadAgentID(dir string) (string, error) {
 }
 
 func SaveVersion(dir, v string) error {
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return err
+	}
 	return os.WriteFile(versionPath(dir), []byte(v+"\n"), 0o600)
 }
 

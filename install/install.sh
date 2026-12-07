@@ -5,7 +5,7 @@
 #     | sudo bash -s -- --token=XXXX --relay=host:7443
 set -euo pipefail
 
-BASE_URL="${P1E_BASE_URL:-https://raw.githubusercontent.com/danrleyof/p1e/main/dist/1.2.0}"
+BASE_URL="${P1E_BASE_URL:-https://raw.githubusercontent.com/danrleyof/p1e/main/dist/1.2.1}"
 VERSION=""
 TOKEN=""
 RELAY=""
@@ -27,7 +27,7 @@ usage() {
 --relay=host:porta   endereço do relay (obrigatório)
 --ca-url=URL         URL do bundle ca.pem (padrão: dist/ca.pem no repo)
 --ca-sha256=HEX      SHA-256 esperado do ca.pem (padrão: fixo no instalador)
---version=TAG        versão hospedada em dist/ (padrão: 1.2.0)
+--version=TAG        versão hospedada em dist/ (padrão: 1.2.1)
 --base-url=URL       base dos artefatos
 EOF
 }

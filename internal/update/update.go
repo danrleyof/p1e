@@ -4,11 +4,12 @@ package update
 
 import (
 	"crypto/ed25519"
+	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"os"
-	"path/filepath"
 	"strconv"
 	"strings"
 
@@ -64,13 +65,6 @@ func versionLess(a, b string) bool {
 
 // Apply verifica a assinatura, recusa downgrade e substitui o binário atual.
 func Apply(cfg *config.Config, binPath, sigPath, newVersion string) error {
-	if newVersion == "" {
-		return errors.New("versão nova obrigatória")
-	}
-	pub, err := loadPub(cfg.UpdatePub)
-	if err != nil {
-		return err
-	}
 	bin, err := os.ReadFile(binPath)
 	if err != nil {
 		return err
@@ -79,24 +73,47 @@ func Apply(cfg *config.Config, binPath, sigPath, newVersion string) error {
 	if err != nil {
 		return err
 	}
+	_, err = applyVerified(cfg, bin, sig, newVersion)
+	return err
+}
+
+// ApplyBytes instala um binário recebido pela sessão `update`. Verifica o
+// SHA-256 declarado (se houver), a assinatura Ed25519 e o anti-downgrade.
+// Devolve o caminho do executável instalado, para o restart.
+func ApplyBytes(cfg *config.Config, bin, sig []byte, newVersion, wantSHA string) (string, error) {
+	if wantSHA != "" {
+		sum := sha256.Sum256(bin)
+		if !strings.EqualFold(hex.EncodeToString(sum[:]), strings.TrimSpace(wantSHA)) {
+			return "", errors.New("sha256 do update não confere")
+		}
+	}
+	return applyVerified(cfg, bin, sig, newVersion)
+}
+
+func applyVerified(cfg *config.Config, bin, sig []byte, newVersion string) (string, error) {
+	if newVersion == "" {
+		return "", errors.New("versão nova obrigatória")
+	}
+	pub, err := loadPub(cfg.UpdatePub)
+	if err != nil {
+		return "", err
+	}
 	if !ed25519.Verify(pub, bin, sig) {
-		return errors.New("assinatura do update inválida")
+		return "", errors.New("assinatura do update inválida")
 	}
 	cur := state.LoadVersion(cfg.StateDir)
 	if cur != "" && !versionLess(cur, newVersion) {
-		return fmt.Errorf("downgrade recusado: atual=%s novo=%s", cur, newVersion)
+		return "", fmt.Errorf("downgrade recusado: atual=%s novo=%s", cur, newVersion)
 	}
 	self, err := os.Executable()
 	if err != nil {
-		return err
+		return "", err
 	}
-	tmp := filepath.Join(filepath.Dir(self), ".p1e-agent.new")
-	if err := os.WriteFile(tmp, bin, 0o755); err != nil {
-		return err
+	if err := applyExecutable(self, bin); err != nil {
+		return "", err
 	}
-	if err := os.Rename(tmp, self); err != nil {
-		_ = os.Remove(tmp)
-		return err
+	if err := state.SaveVersion(cfg.StateDir, newVersion); err != nil {
+		return self, err
 	}
-	return state.SaveVersion(cfg.StateDir, newVersion)
+	return self, nil
 }

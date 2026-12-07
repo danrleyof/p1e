@@ -51,8 +51,8 @@ Opções:
 | `--relay=` | `host:porta` do relay (obrigatório) |
 | `--ca-url=` | URL do bundle `ca.pem` (padrão: `dist/ca.pem` no repo) |
 | `--ca-sha256=` | pin opcional do SHA-256 do `ca.pem` |
-| `--version=` | versão em `dist/` (padrão: `1.2.0`) |
-| `--base-url=` | base dos artefatos (padrão: `dist/1.2.0` no repo) |
+| `--version=` | versão em `dist/` (padrão: `1.2.1`) |
+| `--base-url=` | base dos artefatos (padrão: `dist/1.2.1` no repo) |
 
 O instalador baixa o binário e a assinatura, verifica a assinatura Ed25519,
 instala em `/usr/local/bin/p1e-agent`, grava a configuração em
@@ -65,8 +65,22 @@ systemctl status p1e-agent
 journalctl -u p1e-agent -f
 ```
 
-Atualizar: publique uma release nova com assinatura; o agente valida
-Ed25519 e recusa downgrade.
+Atualizar é sempre por release assinada: o binário novo precisa da assinatura
+Ed25519 da chave de update. O agente confere SHA-256 + assinatura, recusa
+downgrade e só então troca o executável e reinicia o próprio processo.
+
+Pelo painel do operador, cada cliente tem o botão **Atualizar**: ele envia o
+binário assinado mais recente da pasta `dist/` pela sessão E2E `update` e o
+agente reinicia sozinho. Para agentes anteriores à 1.2.0, o painel usa o salto
+legado por `files` + `shell` e reinicia o serviço.
+
+Na máquina, manualmente:
+
+```bash
+sudo p1e-agent update --file p1e-agent-linux-amd64 \
+  --sig p1e-agent-linux-amd64.sig --version 1.2.1
+sudo systemctl restart p1e-agent
+```
 
 Desinstalar:
 
@@ -129,7 +143,7 @@ Requisitos: macOS 12+, root, `curl`, `shasum`, `launchctl`, acesso de saída ao
 relay.
 
 O instalador baixa `p1e-agent-darwin-arm64` (Apple Silicon) ou
-`p1e-agent-darwin-amd64` (Intel), confere o SHA-256 fixo da release 1.2.0,
+`p1e-agent-darwin-amd64` (Intel), confere o SHA-256 fixo da release 1.2.1,
 instala em `/usr/local/bin/p1e-agent`, grava a configuração em
 `/usr/local/etc/p1e/agent.json`, faz o enrollment e cria o LaunchDaemon
 `com.p1e.agent`.

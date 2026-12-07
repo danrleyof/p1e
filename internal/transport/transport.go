@@ -24,6 +24,7 @@ import (
 	"github.com/danrleyof/p1e/internal/secure"
 	"github.com/danrleyof/p1e/internal/shell"
 	"github.com/danrleyof/p1e/internal/state"
+	"github.com/danrleyof/p1e/internal/update"
 	"github.com/danrleyof/p1e/internal/wire"
 )
 
@@ -91,6 +92,12 @@ func Run(cfg *config.Config) error {
 	agentID, err := state.LoadAgentID(cfg.StateDir)
 	if err != nil {
 		return fmt.Errorf("agent_id ausente (rode enroll): %w", err)
+	}
+	// o binário em execução é o piso do anti-downgrade: no boot grava a
+	// versão compilada, cobrindo tanto o primeiro salto legado quanto
+	// qualquer atualização posterior.
+	if v := buildinfo.Version; v != "" && v != "dev" {
+		_ = state.SaveVersion(cfg.StateDir, v)
 	}
 	key, err := loadKey(cfg.Key)
 	if err != nil {
@@ -295,6 +302,8 @@ func (r *Runner) handleSessionReq(m *wire.Msg) {
 		h = capture.New()
 	case "keylog":
 		h = keylog.New(r.cfg.KeylogLayout)
+	case "update":
+		h = update.NewHandler(r.cfg)
 	default:
 		reject("kind inválido")
 		return
