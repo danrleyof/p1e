@@ -69,7 +69,7 @@ trap 'rm -rf "$TMP"' EXIT
 say "baixando $ASSET"
 curl -fsSL "$BASE_URL/$ASSET"       -o "$TMP/agent"
 curl -fsSL "$BASE_URL/$ASSET.sig"   -o "$TMP/agent.sig"
-printf '%s' "$UPDATE_PUB_B64" | base64 -d > "$TMP/update.pub" 2>/dev/null \
+printf '%s\n' "$UPDATE_PUB_B64" > "$TMP/update.pub" \
   || die "update.pub embutido inválido"
 
 say "verificando assinatura Ed25519"

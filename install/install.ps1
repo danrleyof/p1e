@@ -45,7 +45,7 @@ New-Item -ItemType Directory -Path $Tmp | Out-Null
 try {
     Say "baixando $Asset"
     Invoke-WebRequest -UseBasicParsing "$BaseUrl/$Asset" -OutFile $Exe
-    [IO.File]::WriteAllBytes($PubPath, [Convert]::FromBase64String($UpdatePubB64))
+    [IO.File]::WriteAllText($PubPath, $UpdatePubB64, [Text.Encoding]::ASCII)
 
     Say "verificando SHA-256"
     $got = (Get-FileHash -Algorithm SHA256 -Path $Exe).Hash.ToLower()
