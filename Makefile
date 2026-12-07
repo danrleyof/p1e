@@ -1,5 +1,5 @@
 # P1E agent — builds reprodutíveis. Uso:
-#   make build VERSION=1.0.0
+#   make build VERSION=1.1.0
 #   make linux windows darwin
 VERSION ?= dev
 BIN     := bin
