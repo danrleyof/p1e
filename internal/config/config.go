@@ -4,6 +4,7 @@ package config
 import (
 	"encoding/json"
 	"os"
+	"path/filepath"
 )
 
 type Config struct {
@@ -29,25 +30,28 @@ func Load(path string) (*Config, error) {
 		return nil, err
 	}
 	if c.StateDir == "" {
-		c.StateDir = "/var/lib/p1e"
+		c.StateDir = defaultStateDir()
 	}
 	if c.Cert == "" {
-		c.Cert = c.StateDir + "/agent.crt"
+		c.Cert = filepath.Join(c.StateDir, "agent.crt")
 	}
 	if c.Key == "" {
-		c.Key = c.StateDir + "/agent.key"
+		c.Key = filepath.Join(c.StateDir, "agent.key")
 	}
 	if c.AuditLog == "" {
-		c.AuditLog = "/var/log/p1e/audit.log"
+		c.AuditLog = defaultAuditLog()
 	}
 	if c.Shell == "" {
 		c.Shell = defaultShell()
 	}
 	if c.RelayCA == "" {
-		c.RelayCA = "/etc/p1e/relay-ca.crt"
+		c.RelayCA = defaultRelayCA()
 	}
 	if c.OrgCA == "" {
-		c.OrgCA = "/etc/p1e/org-ca.crt"
+		c.OrgCA = defaultRelayCA()
+	}
+	if c.UpdatePub == "" {
+		c.UpdatePub = filepath.Join(defaultConfigDir(), "update.pub")
 	}
 	return &c, nil
 }

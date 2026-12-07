@@ -12,7 +12,6 @@ import (
 	"log"
 	"net"
 	"os"
-	"strings"
 	"sync"
 	"time"
 
@@ -394,12 +393,4 @@ func loadKey(path string) (ed25519.PrivateKey, error) {
 		return nil, errors.New("chave do agente não é Ed25519")
 	}
 	return ed, nil
-}
-
-func loadavg() string {
-	b, err := os.ReadFile("/proc/loadavg")
-	if err != nil {
-		return ""
-	}
-	return strings.SplitN(string(b), " ", 2)[0]
 }

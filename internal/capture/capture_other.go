@@ -1,4 +1,4 @@
-//go:build !linux && !windows
+//go:build !linux && !windows && !darwin
 
 // language: Go, file: agent/internal/capture/capture_other.go
 package capture

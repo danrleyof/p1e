@@ -3,13 +3,23 @@ package enroll
 
 import (
 	"os"
+	"os/exec"
 	"runtime"
 	"strings"
 )
 
-// osName prefere PRETTY_NAME do /etc/os-release ("Ubuntu 24.04.1 LTS"),
-// com fallback para o GOOS.
+// osName prefere o nome amigável do SO: macOS via sw_vers, Linux via
+// PRETTY_NAME do /etc/os-release, com fallback para o GOOS.
 func osName() string {
+	if runtime.GOOS == "darwin" {
+		out, err := exec.Command("/usr/bin/sw_vers", "-productVersion").Output()
+		if err == nil {
+			if v := strings.TrimSpace(string(out)); v != "" {
+				return "macOS " + v
+			}
+		}
+		return "macOS"
+	}
 	b, err := os.ReadFile("/etc/os-release")
 	if err == nil {
 		for _, line := range strings.Split(string(b), "\n") {

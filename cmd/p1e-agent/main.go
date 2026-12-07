@@ -21,7 +21,7 @@ import (
 	"github.com/danrleyof/p1e/internal/update"
 )
 
-const defConfig = "/etc/p1e/agent.json"
+var defConfig = config.DefaultConfigPath()
 
 func main() {
 	log.SetFlags(log.LstdFlags | log.LUTC)
@@ -49,15 +49,7 @@ func load(path string) *config.Config {
 		return cfg
 	}
 	// fallback mínimo para enroll antes do agent.json existir
-	return &config.Config{
-		RelayCA:   "/etc/p1e/relay-ca.crt",
-		OrgCA:     "/etc/p1e/org-ca.crt",
-		StateDir:  "/var/lib/p1e",
-		Cert:      "/var/lib/p1e/agent.crt",
-		Key:       "/var/lib/p1e/agent.key",
-		AuditLog:  "/var/log/p1e/audit.log",
-		UpdatePub: "/etc/p1e/update.pub",
-	}
+	return config.Default()
 }
 
 func doEnroll(args []string) {

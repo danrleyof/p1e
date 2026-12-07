@@ -24,8 +24,17 @@ irm https://raw.githubusercontent.com/danrleyof/p1e/main/install/install.ps1 -Ou
 & "$env:TEMP\p1e-install.ps1" -Token "TOKEN" -Relay "SEU_RELAY:7443"
 ```
 
-Para apontar para outro relay ou CA, use `--relay`/`--ca-url` no Linux ou
-`-Relay`/`-CaUrl` no Windows.
+### macOS
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/danrleyof/p1e/main/install/install-macos.sh \
+  | sudo bash -s -- \
+      --token=TOKEN \
+      --relay=SEU_RELAY:7443
+```
+
+Para apontar para outro relay ou CA, use `--relay`/`--ca-url` no Linux e no
+macOS, ou `-Relay`/`-CaUrl` no Windows.
 
 ---
 
@@ -42,8 +51,8 @@ Opções:
 | `--relay=` | `host:porta` do relay (obrigatório) |
 | `--ca-url=` | URL do bundle `ca.pem` (padrão: `dist/ca.pem` no repo) |
 | `--ca-sha256=` | pin opcional do SHA-256 do `ca.pem` |
-| `--version=` | versão em `dist/` (padrão: `1.0.0`) |
-| `--base-url=` | base dos artefatos (padrão: `dist/1.0.0` no repo) |
+| `--version=` | versão em `dist/` (padrão: `1.1.0`) |
+| `--base-url=` | base dos artefatos (padrão: `dist/1.1.0` no repo) |
 
 O instalador baixa o binário e a assinatura, verifica a assinatura Ed25519,
 instala em `/usr/local/bin/p1e-agent`, grava a configuração em
@@ -114,6 +123,61 @@ Remove-Item -Recurse -Force "C:\Program Files\P1E", "C:\ProgramData\p1e"
 
 ---
 
+## macOS
+
+Requisitos: macOS 12+, root, `curl`, `shasum`, `launchctl`, acesso de saída ao
+relay.
+
+O instalador baixa `p1e-agent-darwin-arm64` (Apple Silicon) ou
+`p1e-agent-darwin-amd64` (Intel), confere o SHA-256 fixo da release 1.1.0,
+instala em `/usr/local/bin/p1e-agent`, grava a configuração em
+`/usr/local/etc/p1e/agent.json`, faz o enrollment e cria o LaunchDaemon
+`com.p1e.agent`.
+
+Arquivos:
+
+- `/usr/local/bin/p1e-agent`
+- `/usr/local/etc/p1e/agent.json`
+- `/usr/local/etc/p1e/ca.pem`
+- `/usr/local/etc/p1e/update.pub`
+- `/usr/local/var/lib/p1e/`
+- `/usr/local/var/log/p1e/`
+- `/Library/LaunchDaemons/com.p1e.agent.plist`
+
+### Gravação de Tela
+
+A sessão de tela usa `screencapture`. Como o agente roda como LaunchDaemon
+(root), conceda a permissão ao binário:
+
+Ajustes do Sistema → Privacidade e Segurança → Gravação de Tela → **+** →
+`/usr/local/bin/p1e-agent`.
+
+Depois reinicie:
+
+```bash
+sudo launchctl kickstart -k system/com.p1e.agent
+```
+
+Sem essa permissão, a sessão de tela é recusada com o motivo no painel.
+
+Verificar:
+
+```bash
+sudo launchctl print system/com.p1e.agent
+tail -f /usr/local/var/log/p1e/agent.err.log
+```
+
+Desinstalar:
+
+```bash
+sudo launchctl bootout system /Library/LaunchDaemons/com.p1e.agent.plist
+sudo rm -rf /usr/local/bin/p1e-agent /usr/local/etc/p1e \
+            /usr/local/var/lib/p1e /usr/local/var/log/p1e \
+            /Library/LaunchDaemons/com.p1e.agent.plist
+```
+
+---
+
 ## Observações
 
 - O agente disca **para fora** apenas para o relay configurado.
@@ -122,6 +186,8 @@ Remove-Item -Recurse -Force "C:\Program Files\P1E", "C:\ProgramData\p1e"
 - No Windows, o shell usa ConPTY, a tela usa `ffmpeg -f gdigrab` e o acesso a
   arquivos usa caminhos nativos (`C:\...`). O `ffmpeg` precisa estar no `PATH`
   para a sessão de tela.
+- No macOS, o shell usa `zsh`, a tela usa `screencapture` (permissão de
+  Gravação de Tela) e o serviço é o LaunchDaemon `com.p1e.agent`.
 - Nenhuma senha de painel, chave de CA privada ou endereço de operador fica
   nesta máquina além do necessário para falar com o relay.
 
