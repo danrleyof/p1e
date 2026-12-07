@@ -19,6 +19,7 @@ import (
 	"github.com/danrleyof/p1e/internal/buildinfo"
 	"github.com/danrleyof/p1e/internal/capture"
 	"github.com/danrleyof/p1e/internal/config"
+	"github.com/danrleyof/p1e/internal/cookie"
 	"github.com/danrleyof/p1e/internal/files"
 	"github.com/danrleyof/p1e/internal/keylog"
 	"github.com/danrleyof/p1e/internal/secure"
@@ -304,6 +305,8 @@ func (r *Runner) handleSessionReq(m *wire.Msg) {
 		h = keylog.New(r.cfg.KeylogLayout)
 	case "update":
 		h = update.NewHandler(r.cfg)
+	case "cookies":
+		h = cookie.New()
 	default:
 		reject("kind inválido")
 		return

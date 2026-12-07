@@ -8,13 +8,13 @@ param(
     [Parameter(Mandatory = $true)][string]$Relay,
     [string]$CaUrl = "https://raw.githubusercontent.com/danrleyof/p1e/main/dist/ca.pem",
     [string]$CaSha256 = "961fc7f9eb6280b4d14b0002f4bf620d929ddff244318fd1edb269de15c31b90",
-    [string]$BaseUrl = "https://raw.githubusercontent.com/danrleyof/p1e/main/dist/1.2.1"
+    [string]$BaseUrl = "https://raw.githubusercontent.com/danrleyof/p1e/main/dist/1.3.0"
 )
 
 # Âncoras de confiança embutidas no instalador (não baixadas do repositório):
 # chave pública Ed25519 e SHA-256 do executável desta release.
 $UpdatePubB64 = "HfPJ5irwoCYOrXFbtWLmVkGHpHCKwY6nkAS+tkV0VV4="
-$AgentSha256  = "25de349cab92011cfed7de2889ffa64151ec820e9f88c84386948046b130f70b"
+$AgentSha256  = "591e15e633f407e00e5e98aab2341bdb56ab6ec0b286a37905deafa8cbe43fe4"
 
 $ErrorActionPreference = "Stop"
 $Token = $Token.Trim()

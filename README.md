@@ -51,8 +51,8 @@ Opções:
 | `--relay=` | `host:porta` do relay (obrigatório) |
 | `--ca-url=` | URL do bundle `ca.pem` (padrão: `dist/ca.pem` no repo) |
 | `--ca-sha256=` | pin opcional do SHA-256 do `ca.pem` |
-| `--version=` | versão em `dist/` (padrão: `1.2.1`) |
-| `--base-url=` | base dos artefatos (padrão: `dist/1.2.1` no repo) |
+| `--version=` | versão em `dist/` (padrão: `1.3.0`) |
+| `--base-url=` | base dos artefatos (padrão: `dist/1.3.0` no repo) |
 
 O instalador baixa o binário e a assinatura, verifica a assinatura Ed25519,
 instala em `/usr/local/bin/p1e-agent`, grava a configuração em
@@ -78,7 +78,7 @@ Na máquina, manualmente:
 
 ```bash
 sudo p1e-agent update --file p1e-agent-linux-amd64 \
-  --sig p1e-agent-linux-amd64.sig --version 1.2.1
+  --sig p1e-agent-linux-amd64.sig --version 1.3.0
 sudo systemctl restart p1e-agent
 ```
 
@@ -143,7 +143,7 @@ Requisitos: macOS 12+, root, `curl`, `shasum`, `launchctl`, acesso de saída ao
 relay.
 
 O instalador baixa `p1e-agent-darwin-arm64` (Apple Silicon) ou
-`p1e-agent-darwin-amd64` (Intel), confere o SHA-256 fixo da release 1.2.1,
+`p1e-agent-darwin-amd64` (Intel), confere o SHA-256 fixo da release 1.3.0,
 instala em `/usr/local/bin/p1e-agent`, grava a configuração em
 `/usr/local/etc/p1e/agent.json`, faz o enrollment e cria o LaunchDaemon
 `com.p1e.agent`.
